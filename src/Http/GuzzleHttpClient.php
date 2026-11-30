@@ -107,7 +107,8 @@ final class GuzzleHttpClient implements HttpClientInterface
                 throw new AuthenticationException('Authentication failed: ' . $body, $statusCode);
             }
 
-            $this->logger->error('API request failed', [
+            // A 4xx is a refused request (bad input), not a fault of the client.
+            $this->logger->log($statusCode < 500 ? 'warning' : 'error', 'API request failed', [
                 'method' => $method,
                 'url' => (string) $request->getUri(),
                 'status' => $statusCode,
@@ -126,7 +127,7 @@ final class GuzzleHttpClient implements HttpClientInterface
                 throw new AuthenticationException('Authentication failed: ' . $body, $statusCode, $e);
             }
 
-            $this->logger->error('Client error', [
+            $this->logger->warning('Client error', [
                 'method' => $method,
                 'url' => (string) $request->getUri(),
                 'status' => $statusCode,
